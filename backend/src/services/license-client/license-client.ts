@@ -15,7 +15,7 @@ import {
 
 type TLicenseClientFactoryDep = {
   envConfig: Pick<TEnvConfig, "LICENSE_SERVER_V2_MODE" | "LICENSE_SERVER_V2_URL" | "LICENSE_SERVER_V2_SERVICE_KEY">;
-  keyStore: Pick<TKeyStoreFactory, "getItem" | "setItemWithExpiry">;
+  keyStore: Pick<TKeyStoreFactory, "getItem" | "setItemWithExpiry" | "deleteItem">;
 };
 
 export type TLicenseClientFactory = ReturnType<typeof licenseClientFactory>;
@@ -62,6 +62,13 @@ export const licenseClientFactory = ({ envConfig, keyStore }: TLicenseClientFact
       return null;
     }
     return resolver.getEntitlements(orgId);
+  };
+
+  const invalidateEntitlements = async (orgId: string) => {
+    if (!resolver) {
+      return;
+    }
+    await resolver.invalidateEntitlements(orgId);
   };
 
   const getCatalog = async () => {
@@ -144,6 +151,7 @@ export const licenseClientFactory = ({ envConfig, keyStore }: TLicenseClientFact
   return {
     ...featureReaderFactory({ getEntitlements }),
     getEntitlements,
+    invalidateEntitlements,
     getCatalog,
     getSubscription,
     getCloudPlan,
